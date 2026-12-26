@@ -13,7 +13,7 @@ case "$1" in
             dkms build -m getac-mpmd -v 0.1.1 -k "$(uname -r)"
         fi
 
-        if [ -e /var/lib/dkms/getac-mpmd/0.1.0/source ]; then
+        if [ -e /var/lib/dkms/getac-mpmd/0.1.0/source ] || [ -L /var/lib/dkms/getac-mpmd/0.1.0/source ]; then
             dkms remove -m getac-mpmd -v 0.1.0 --all
             old_version_removed=1
         fi

@@ -23,3 +23,23 @@ jobs:
         run: |
           chmod +x packaging/build-deb.sh
           packaging/build-deb.sh "$RUNNER_TEMP"
+
+      - name: Test installation and removal on Debian 13
+        run: |
+          docker run --rm \
+            -e GETAC_MPMD_CI_SANDBOX=1 \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP:/artifacts:ro" \
+            debian:13-slim \
+            bash -euxc '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y \
+                --no-install-recommends \
+                dkms make gcc kbd init-system-helpers
+
+              DEB=$(find /artifacts -maxdepth 1 \
+                -name "getac-mpmd-dkms_*_all.deb" -print -quit)
+
+              test -n "$DEB"
+              bash /src/packaging/test-install.sh "$DEB"
+            '
