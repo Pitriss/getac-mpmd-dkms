@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+case "$1" in
+    configure)
+        if [ ! -e /var/lib/dkms/getac-mpmd/0.1.0/source ]; then
+            dkms add -m getac-mpmd -v 0.1.0
+        fi
+        if ! dkms status -m getac-mpmd -v 0.1.0 | grep -F "$(uname -r)" | grep -q ': installed'; then
+            dkms build -m getac-mpmd -v 0.1.0 -k "$(uname -r)"
+            dkms install -m getac-mpmd -v 0.1.0 -k "$(uname -r)"
+        fi
+        ;;
+esac
+exit 0
