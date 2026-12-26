@@ -1,0 +1,41 @@
+name: Debian Package Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Verify release tag
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^Version: *//p' \
+            packaging/getac-mpmd-dkms/DEBIAN/control)
+
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "Tag does not match package version."
+            echo "Tag: $GITHUB_REF_NAME"
+            echo "Package: $VERSION"
+            exit 1
+          fi
+
+      - name: Build Debian package
+        run: |
+          chmod +x packaging/build-deb.sh
+          packaging/build-deb.sh "$RUNNER_TEMP"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: ${{ runner.temp }}/getac-mpmd-dkms_*.deb
