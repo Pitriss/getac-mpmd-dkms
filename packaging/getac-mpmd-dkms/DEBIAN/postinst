@@ -1,14 +1,31 @@
 #!/bin/sh
 set -e
+
 case "$1" in
     configure)
-        if [ ! -e /var/lib/dkms/getac-mpmd/0.1.0/source ]; then
-            dkms add -m getac-mpmd -v 0.1.0
+        old_version_removed=0
+
+        if [ ! -e /var/lib/dkms/getac-mpmd/0.1.1/source ]; then
+            dkms add -m getac-mpmd -v 0.1.1
         fi
-        if ! dkms status -m getac-mpmd -v 0.1.0 | grep -F "$(uname -r)" | grep -q ': installed'; then
-            dkms build -m getac-mpmd -v 0.1.0 -k "$(uname -r)"
-            dkms install -m getac-mpmd -v 0.1.0 -k "$(uname -r)"
+
+        if ! dkms status -m getac-mpmd -v 0.1.1 | grep -F "$(uname -r)" | grep -Eq ': (built|installed)'; then
+            dkms build -m getac-mpmd -v 0.1.1 -k "$(uname -r)"
         fi
+
+        if [ -e /var/lib/dkms/getac-mpmd/0.1.0/source ]; then
+            dkms remove -m getac-mpmd -v 0.1.0 --all
+            old_version_removed=1
+        fi
+
+        if [ "$old_version_removed" -eq 1 ]; then
+            dkms install --force -m getac-mpmd -v 0.1.1 -k "$(uname -r)"
+        elif ! dkms status -m getac-mpmd -v 0.1.1 | grep -F "$(uname -r)" | grep -q ': installed'; then
+            dkms install -m getac-mpmd -v 0.1.1 -k "$(uname -r)"
+        fi
+
+        update-rc.d getac-mpmd-keymap defaults
+        /etc/init.d/getac-mpmd-keymap start
         ;;
 esac
 exit 0

@@ -1,8 +1,10 @@
 #!/bin/sh
 set -e
+
 case "$1" in
     remove)
-        dkms remove -m getac-mpmd -v 0.1.0 --all || true
+        update-rc.d -f getac-mpmd-keymap remove
+        dkms remove -m getac-mpmd -v 0.1.1 --all || true
         ;;
 esac
 exit 0

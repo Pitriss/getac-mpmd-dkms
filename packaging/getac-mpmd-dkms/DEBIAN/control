@@ -1,9 +1,9 @@
 Package: getac-mpmd-dkms
-Version: 0.1.0
+Version: 0.1.1
 Section: kernel
 Priority: optional
 Architecture: all
-Depends: dkms, make, gcc
+Depends: dkms, make, gcc, kbd, init-system-helpers
 Maintainer: Pitriss <5106460+Pitriss@users.noreply.github.com>
 Description: GETAC MPMD programmable button driver
  DKMS packaging of the GETAC MPMD ACPI programmable button driver.

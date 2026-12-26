@@ -29,9 +29,7 @@ struct getac_mpmd_priv {
 };
 
 static const struct key_entry getac_mpmd_keymap[] = {
-	{ KE_KEY, 0x97, { KEY_PROG1 } },		/* P2 programmable button */
-{ KE_KEY, 0xa3, { KEY_PROG2 } },
-	{ KE_KEY, 0xaa, { KEY_PROG3 } },
+	{ KE_KEY, 0xa3, { KEY_PROG1 } },
 	/* Add further codes seen in dmesg here, e.g.:
 	 * { KE_KEY, 0xNN, { KEY_PROG2 } },
 	 */
