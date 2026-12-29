@@ -28,6 +28,30 @@ struct getac_mpmd_priv {
 	struct input_dev *input;
 };
 
+static ssize_t tablet_mode_show(struct device *dev,
+				struct device_attribute *attr,
+				char *buf)
+{
+	u8 ec_value;
+	int ret;
+
+	ret = ec_read(0x20, &ec_value);
+	if (ret)
+		return ret;
+
+	return sysfs_emit(buf, "%u\n", !!(ec_value & 0x40));
+}
+static DEVICE_ATTR_RO(tablet_mode);
+
+static struct attribute *getac_mpmd_attrs[] = {
+	&dev_attr_tablet_mode.attr,
+	NULL,
+};
+
+static const struct attribute_group getac_mpmd_attr_group = {
+	.attrs = getac_mpmd_attrs,
+};
+
 static const struct key_entry getac_mpmd_keymap[] = {
 	{ KE_KEY, 0xa3, { KEY_PROG1 } },
 	/* Add further codes seen in dmesg here, e.g.:
@@ -72,6 +96,13 @@ static int getac_mpmd_add(struct acpi_device *adev)
 
 	priv->input = input;
 	adev->driver_data = priv;
+
+	ret = devm_device_add_group(&adev->dev, &getac_mpmd_attr_group);
+	if (ret) {
+		adev->driver_data = NULL;
+		return ret;
+	}
+
 	return 0;
 }
 

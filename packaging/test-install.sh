@@ -92,17 +92,17 @@ MOCK
 
 chmod +x /usr/bin/setkeycodes
 
-echo "=== PREPARE LEGACY 0.1.0 ==="
+echo "=== PREPARE LEGACY 0.1.2 ==="
 
 LEGACY_ROOT=$(mktemp -d)
-LEGACY_DEB="$LEGACY_ROOT/getac-mpmd-dkms_0.1.0_all.deb"
+LEGACY_DEB="$LEGACY_ROOT/getac-mpmd-dkms_0.1.2_all.deb"
 
 mkdir -p "$LEGACY_ROOT/DEBIAN"
 mkdir -p "$LEGACY_ROOT/usr/src"
 
 cat > "$LEGACY_ROOT/DEBIAN/control" <<'CONTROL'
 Package: getac-mpmd-dkms
-Version: 0.1.0
+Version: 0.1.2
 Architecture: all
 Maintainer: CI Test
 Description: Synthetic legacy package for upgrade testing
@@ -113,20 +113,21 @@ dpkg-deb --build "$LEGACY_ROOT" "$LEGACY_DEB" >/dev/null
 echo "=== INSTALL LEGACY PACKAGE ==="
 dpkg -i "$LEGACY_DEB"
 
-dkms add -m getac-mpmd -v 0.1.0
+mkdir -p /usr/src/getac-mpmd-0.1.2
+dkms add -m getac-mpmd -v 0.1.2
 
 # Simulate the old package source being removed while its DKMS
 # registration still contains a dangling source symlink.
-rm -rf /usr/src/getac-mpmd-0.1.0
-test -L "/var/lib/dkms/$MODULE/0.1.0/source"
-test ! -e "/var/lib/dkms/$MODULE/0.1.0/source"
+rm -rf /usr/src/getac-mpmd-0.1.2
+test -L "/var/lib/dkms/$MODULE/0.1.2/source"
+test ! -e "/var/lib/dkms/$MODULE/0.1.2/source"
 
 echo "=== UPGRADE TO CURRENT PACKAGE ==="
 dpkg -i "$DEB"
 
 test -L "/var/lib/dkms/$MODULE/$VERSION/source"
 test -f "$STATE/$MODULE/$VERSION/installed"
-test ! -e "/var/lib/dkms/$MODULE/0.1.0"
+test ! -e "/var/lib/dkms/$MODULE/0.1.2"
 test -n "$(find /etc/rc2.d -name 'S??getac-mpmd-keymap' -print -quit)"
 grep -Fxq '98 149' "$LOG"
 

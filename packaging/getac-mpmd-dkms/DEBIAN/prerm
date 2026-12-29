@@ -4,7 +4,7 @@ set -e
 case "$1" in
     remove)
         update-rc.d -f getac-mpmd-keymap remove
-        dkms remove -m getac-mpmd -v 0.1.1 --all || true
+        dkms remove -m getac-mpmd -v 0.1.3 --all || true
         ;;
 esac
 exit 0
